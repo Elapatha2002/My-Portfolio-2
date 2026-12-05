@@ -1,13 +1,12 @@
 'use client';
 
-import { useRef, useMemo, Suspense, useState, useEffect, useCallback } from 'react';
-import Image from 'next/image';
+import { useRef, useMemo, Suspense } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Float, Stars, Text3D, Center, MeshDistortMaterial } from '@react-three/drei';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Float, Stars, MeshDistortMaterial } from '@react-three/drei';
+import { motion } from 'framer-motion';
 import * as THREE from 'three';
 
-const AUDIO_URL = 'https://assets.mixkit.co/music/184/184.mp3';
+import IntroPortrait from './IntroPortrait';
 
 function ParticleField({ count = 2000 }) {
   const mesh = useRef<THREE.Points>(null);
@@ -161,110 +160,6 @@ function OrbitingRing({ radius = 3, speed = 0.5, yOffset = 0 }) {
   );
 }
 
-function VideoBackground({ started }: { started: boolean }) {
-  const [texture, setTexture] = useState<THREE.VideoTexture | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-
-  useEffect(() => {
-    const video = document.createElement('video');
-    video.src = '/myvideo.mp4';
-    video.crossOrigin = 'anonymous';
-    video.loop = true;
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = 'auto';
-    videoRef.current = video;
-
-    const tex = new THREE.VideoTexture(video);
-    tex.minFilter = THREE.LinearFilter;
-    tex.magFilter = THREE.LinearFilter;
-    setTexture(tex);
-
-    return () => {
-      video.pause();
-      video.removeAttribute('src');
-      video.load();
-      tex.dispose();
-    };
-  }, []);
-
-  useEffect(() => {
-    if (started && videoRef.current) {
-      videoRef.current.play().catch((e) => console.warn('Video play failed:', e));
-    }
-  }, [started]);
-
-  if (!texture) return null;
-
-  return (
-    <mesh position={[0, 0, -5]}>
-      <planeGeometry args={[28, 15.75]} />
-      <meshBasicMaterial map={texture} transparent opacity={0.35} toneMapped={false} />
-    </mesh>
-  );
-}
-
-function BackgroundAudio({ started }: { started: boolean }) {
-  const { camera } = useThree();
-  const audioRef = useRef<THREE.Audio | null>(null);
-  const listenerRef = useRef<THREE.AudioListener | null>(null);
-  const startedRef = useRef(started);
-
-  useEffect(() => {
-    startedRef.current = started;
-  }, [started]);
-
-  useEffect(() => {
-    const listener = new THREE.AudioListener();
-    camera.add(listener);
-    listenerRef.current = listener;
-
-    const audio = new THREE.Audio(listener);
-    audioRef.current = audio;
-
-    const loader = new THREE.AudioLoader();
-    loader.load(
-      AUDIO_URL,
-      (buffer) => {
-        if (!audioRef.current) return;
-        audio.setBuffer(buffer);
-        audio.setLoop(true);
-        audio.setVolume(0.3);
-        if (startedRef.current) {
-          listener.context.resume().then(() => {
-            if (audioRef.current && !audioRef.current.isPlaying) {
-              audioRef.current.play();
-            }
-          });
-        }
-      },
-      undefined,
-      (err) => console.warn('Audio load error:', err)
-    );
-
-    return () => {
-      if (audio.isPlaying) audio.stop();
-      audio.disconnect();
-      camera.remove(listener);
-    };
-  }, [camera]);
-
-  useEffect(() => {
-    if (started && audioRef.current?.buffer && !audioRef.current.isPlaying) {
-      const ctx = listenerRef.current?.context;
-      if (ctx) {
-        ctx.resume().then(() => {
-          if (audioRef.current && !audioRef.current.isPlaying) {
-            audioRef.current.play();
-          }
-        });
-      }
-    }
-  }, [started]);
-
-  return null;
-}
-
 function Scene() {
   return (
     <>
@@ -300,51 +195,12 @@ const codeSnippets = [
   '<Component {...props} />',
 ];
 
-export default function Hero3D() {
-  const [started, setStarted] = useState(false);
-
-  const handleStart = useCallback(() => {
-    setStarted(true);
-  }, []);
-
+export default function Hero3D({ introReady }: { introReady: boolean }) {
   return (
     <section
       id="home"
       className="relative min-h-screen flex items-center justify-center overflow-hidden"
     >
-      {/* Click to Start Overlay */}
-      <AnimatePresence>
-        {!started && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-            onClick={handleStart}
-            className="absolute inset-0 z-50 flex items-center justify-center cursor-pointer"
-            style={{ background: 'rgba(10, 25, 47, 0.85)', backdropFilter: 'blur(4px)' }}
-          >
-            <div className="text-center">
-              <motion.div
-                animate={{ scale: [1, 1.1, 1] }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-                className="w-20 h-20 mx-auto mb-6 rounded-full border-2 border-cyan/60 flex items-center justify-center"
-              >
-                <svg
-                  className="w-8 h-8 text-cyan ml-1"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-              </motion.div>
-              <p className="text-cyan font-mono text-lg mb-2">Click to Start</p>
-              <p className="text-slate text-sm font-mono">Experience with sound</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       {/* 3D Canvas Background */}
       <div className="absolute inset-0 z-0">
         <Canvas
@@ -354,8 +210,6 @@ export default function Hero3D() {
         >
           <Suspense fallback={null}>
             <Scene />
-            <VideoBackground started={started} />
-            <BackgroundAudio started={started} />
           </Suspense>
         </Canvas>
       </div>
@@ -365,10 +219,10 @@ export default function Hero3D() {
       <div className="absolute inset-0 bg-gradient-to-r from-space/50 via-transparent to-space/50 z-[1]" />
 
       {/* Content */}
-      <div className="relative z-10 max-w-6xl mx-auto px-6 text-center md:text-left">
-        <div className="grid md:grid-cols-2 gap-12 items-center">
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-6 pt-20 pb-8 text-center md:text-left">
+        <div className="grid md:grid-cols-2 gap-10 items-center">
           {/* Text Content */}
-          <div className="order-2 md:order-1">
+          <div className="min-w-0">
             <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -464,48 +318,7 @@ export default function Hero3D() {
             </motion.div>
           </div>
 
-          {/* Profile Image with 3D effect */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.6, duration: 0.8, type: 'spring' }}
-            className="order-1 md:order-2 flex justify-center"
-          >
-            <div className="relative group">
-              {/* Glow ring */}
-              <div className="absolute -inset-4 bg-gradient-to-r from-cyan via-purple to-pink rounded-full opacity-20 blur-xl group-hover:opacity-40 transition-opacity duration-500 animate-pulse-slow" />
-
-              {/* Orbiting dots */}
-              <div className="absolute inset-0 animate-spin-slow">
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-2 w-2 h-2 bg-cyan rounded-full" />
-                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-2 w-2 h-2 bg-purple rounded-full" />
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-2 w-2 h-2 bg-pink rounded-full" />
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-2 w-2 h-2 bg-cyan rounded-full" />
-              </div>
-
-              {/* Image container */}
-              <div className="relative w-56 h-56 md:w-72 md:h-72 rounded-full overflow-hidden border-2 border-cyan/30 group-hover:border-cyan/60 transition-all duration-500">
-                <div className="absolute inset-0 bg-gradient-to-br from-cyan/20 via-transparent to-purple/20 z-10" />
-                <Image
-                  src="/myImage.png"
-                  alt="Pasindu Elapatha"
-                  fill
-                  className="object-cover transition-transform duration-500 group-hover:scale-110"
-                  priority
-                />
-              </div>
-
-              {/* Status badge */}
-              <motion.div
-                animate={{ y: [0, -5, 0] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="absolute -bottom-2 left-1/2 -translate-x-1/2 glass px-4 py-1.5 rounded-full text-xs font-mono text-cyan whitespace-nowrap"
-              >
-                <span className="inline-block w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse" />
-                Available for hire
-              </motion.div>
-            </div>
-          </motion.div>
+          <IntroPortrait ready={introReady} />
         </div>
 
         {/* Scroll Indicator */}
@@ -513,7 +326,7 @@ export default function Hero3D() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.5, duration: 0.6 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2"
+          className="mt-6 flex justify-center"
         >
           <motion.div
             animate={{ y: [0, 10, 0] }}

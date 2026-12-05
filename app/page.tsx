@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Navigation from '@/components/Navigation';
 import About from '@/components/About';
@@ -24,6 +24,8 @@ const Hero3D = dynamic(() => import('@/components/Hero3D'), {
 });
 
 export default function Home() {
+  const [introReady, setIntroReady] = useState(false);
+
   useEffect(() => {
     // Smooth scroll polyfill and Lenis-like behavior
     const handleAnchorClick = (e: Event) => {
@@ -64,7 +66,7 @@ export default function Home() {
 
   return (
     <>
-      <LoadingScreen />
+      <LoadingScreen onComplete={() => setIntroReady(true)} />
       <CursorGlow />
       <Navigation />
 
@@ -72,7 +74,7 @@ export default function Home() {
         {/* Noise overlay for texture */}
         <div className="noise-overlay" />
 
-        <Hero3D />
+        <Hero3D introReady={introReady} />
 
         {/* Divider */}
         <div className="max-w-6xl mx-auto px-6">

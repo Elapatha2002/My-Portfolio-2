@@ -41,19 +41,6 @@ export default function Footer() {
           <div className="w-px h-20 bg-slate/30" />
         </div>
 
-        {/* Side email (desktop) */}
-        <div className="hidden md:flex flex-col items-center gap-4 fixed bottom-0 right-8 z-40">
-          <motion.a
-            href="mailto:pasinduelapatha02@gmail.com"
-            whileHover={{ y: -3, color: '#64ffda' }}
-            className="text-slate text-xs font-mono transition-colors"
-            style={{ writingMode: 'vertical-rl' }}
-          >
-            pasinduelapatha02@gmail.com
-          </motion.a>
-          <div className="w-px h-20 bg-slate/30" />
-        </div>
-
         {/* Footer content */}
         <div className="text-center text-slate text-xs font-mono">
           <p>Portfolio of Pasindu Elapatha</p>

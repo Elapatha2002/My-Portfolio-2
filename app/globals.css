@@ -193,3 +193,109 @@ body {
   initial-value: 0;
   inherits: false;
 }
+
+/* The WebM carries its own alpha channel. Keep the scene visible around the figure. */
+.intro-stage {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.intro-cutout {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: auto;
+  background: transparent;
+  transform: rotateX(var(--intro-tilt-x, 0deg)) rotateY(var(--intro-tilt-y, 0deg));
+  transform-origin: 50% 88%;
+  transition: transform 0.25s ease-out;
+  filter:
+    drop-shadow(12px 16px 16px rgba(1, 5, 14, 0.78))
+    drop-shadow(0 0 26px rgba(100, 255, 218, 0.14));
+}
+
+/* 3D perspective floor plane so the cast shadow reads clearly against dark space */
+.intro-floor-plane {
+  position: absolute;
+  bottom: -3.5%;
+  left: 8%;
+  width: 84%;
+  height: 15%;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  transform: perspective(520px) rotateX(74deg);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(100, 255, 218, 0.18) 0%,
+    rgba(167, 139, 250, 0.1) 38%,
+    rgba(17, 34, 64, 0.35) 56%,
+    transparent 74%
+  );
+  box-shadow: inset 0 0 18px rgba(100, 255, 218, 0.12);
+}
+
+.intro-floor-ring {
+  position: absolute;
+  bottom: -2.5%;
+  left: 14%;
+  width: 72%;
+  height: 12%;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  border: 1px solid rgba(100, 255, 218, 0.22);
+  transform: perspective(520px) rotateX(75deg);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 42%, #000 72%, transparent 98%);
+  mask-image: radial-gradient(ellipse at center, transparent 42%, #000 72%, transparent 98%);
+}
+
+/* Directional 3D cast shadow projecting behind/right across the floor plane */
+.intro-cast-shadow {
+  position: absolute;
+  bottom: 0.5%;
+  left: 28%;
+  width: 62%;
+  height: 10%;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  transform: perspective(480px) rotateX(70deg) skewX(-34deg) translateX(var(--intro-shadow-x, 0px));
+  transition: transform 0.25s ease-out;
+  background: radial-gradient(
+    ellipse at 36% 50%,
+    rgba(0, 3, 10, 0.92) 0%,
+    rgba(1, 5, 16, 0.65) 45%,
+    transparent 76%
+  );
+  filter: blur(4px);
+}
+
+/* Tight contact occlusion shadow directly under the shoes */
+.intro-ground-shadow {
+  position: absolute;
+  bottom: 1.2%;
+  left: 25%;
+  width: 52%;
+  height: 4.5%;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 50%;
+  transform: rotate(-3deg);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 2, 8, 0.98) 0%,
+    rgba(0, 4, 12, 0.72) 45%,
+    transparent 78%
+  );
+  filter: blur(1.5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-cutout,
+  .intro-cast-shadow {
+    transform: none;
+    transition: none;
+  }
+}
