@@ -8,6 +8,7 @@ interface Project {
   year: string;
   description: string;
   longDescription: string;
+  highlights?: string[];
   technologies: string[];
   color: string;
   github?: string;
@@ -16,6 +17,33 @@ interface Project {
 }
 
 const projects: Project[] = [
+  {
+    title: 'Explainable AI-Based Fingerprint Spoof Detection System',
+    year: '2026',
+    description:
+      'An explainable AI web prototype developed for my BSc (Hons) Software Engineering thesis at NSBM Green University that detects fingerprint spoofing and highlights image regions influencing each prediction.',
+    longDescription:
+      'Built from dataset preparation and benchmarking across six CNN architectures (65,267 LivDet 2009–2015 images) to an interactive prototype with visual explanations and traceable case records.',
+    highlights: [
+      'Classifies fingerprint images as genuine or spoofed using FSD-CBAM v2, a custom CNN with channel and spatial attention',
+      'Visualizes model decisions with Grad-CAM++, SHAP, and LIME',
+      'Supports image uploads and local capture with a Mantra MFS100 scanner',
+      'Provides role-based access, saved case analyses, audit logs, and PDF reports',
+      'Achieved 95.36% accuracy and 5.87% attack misclassification rate on the 29,840-image LivDet test split (73.33% false rejection of genuine SOCOFing prints in cross-sensor testing)',
+    ],
+    technologies: [
+      'Python',
+      'PyTorch',
+      'Streamlit',
+      'Supabase (PostgreSQL)',
+      'scikit-learn',
+      'Grad-CAM++',
+      'SHAP',
+      'LIME',
+    ],
+    color: '#38bdf8',
+    category: 'AI / Computer Vision',
+  },
   {
     title: 'Inventory Management System',
     year: 'March 2026',
@@ -26,11 +54,19 @@ const projects: Project[] = [
     category: 'Full-stack',
   },
   {
-    title: 'Lanka Residencies',
+    title: 'Lanka Residencies – Villa Information Website',
     year: 'December 2025',
-    description: 'A villa website where guests can explore rooms, nearby attractions, and tour packages.',
-    longDescription: 'I designed and developed the site with a photo gallery, a map of the area, and a contact form for booking enquiries.',
-    technologies: ['EmailJS', 'Google Maps'],
+    description:
+      'A responsive dark-themed static villa website designed to boost visibility for travelers and tourists with smooth animations and streamlined guest inquiries.',
+    longDescription:
+      'Focused on modern UI/UX, fast accessibility, and mobile-friendly interactions for exploring the villa and booking stays or tours.',
+    highlights: [
+      'Animated hero section with branding, villa motto, welcome section, and visual feature icons',
+      'Photo gallery carousel and nearby attractions with distances and highlights',
+      'Tour packages with pricing and booking features, plus car rental vehicle options',
+      'Contact form with EmailJS submission and Google Maps location integration',
+    ],
+    technologies: ['EmailJS', 'Google Maps', 'Responsive UI'],
     color: '#f472b6',
     category: 'Website',
   },
@@ -182,10 +218,26 @@ function ProjectCard({
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.3 }}
+                className="overflow-hidden"
               >
-                <p className="text-slate text-sm leading-relaxed mb-4">
+                <p className="text-slate text-sm leading-relaxed mb-3">
                   {project.longDescription}
                 </p>
+                {project.highlights && project.highlights.length > 0 && (
+                  <ul className="space-y-1.5 mb-4 text-xs text-light-slate/90">
+                    {project.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2">
+                        <span
+                          className="mt-1 shrink-0 text-[10px]"
+                          style={{ color: project.color }}
+                        >
+                          &#9654;
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </motion.div>
             )}
           </AnimatePresence>

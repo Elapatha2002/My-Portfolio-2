@@ -106,14 +106,14 @@ export default function Navigation() {
               </motion.button>
             ))}
             <motion.a
-              href="https://www.linkedin.com/in/pasinduelapatha/" rel="noopener noreferrer"
-              target="_blank"
+              href="/Pasindu%20Elapatha%20Resume.pdf"
+              download="Pasindu Elapatha Resume.pdf"
               initial={{ opacity: 0, y: -20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.7, duration: 0.4 }}
               className="ml-4 px-4 py-2 border border-cyan text-cyan text-sm font-mono rounded-lg hover:bg-cyan/10 transition-all duration-300"
             >
-              LinkedIn
+              Resume
             </motion.a>
           </div>
 
@@ -179,6 +179,17 @@ export default function Navigation() {
                   {item.name}
                 </motion.button>
               ))}
+              <motion.a
+                href="/Pasindu%20Elapatha%20Resume.pdf"
+                download="Pasindu Elapatha Resume.pdf"
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: navItems.length * 0.1 }}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="mt-2 px-5 py-2.5 border border-cyan text-cyan text-sm font-mono rounded-lg hover:bg-cyan/10 transition-all duration-300"
+              >
+                DownloadResume
+              </motion.a>
             </div>
           </motion.div>
         )}
